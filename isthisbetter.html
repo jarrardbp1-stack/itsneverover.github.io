@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VALENTINE'S QUEST</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #1a0c30; /* Deep Space Purple */
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Press Start 2P', cursive;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: crosshair; 
+            image-rendering: pixelated; 
+        }
+
+        /* --- FLOATING BACKGROUND ELEMENTS --- */
+        .floating-element {
+            position: absolute;
+            user-select: none;
+            pointer-events: none;
+            z-index: -1;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+        }
+
+        /* --- UI CONTAINER --- */
+        .game-ui {
+            background: rgba(0, 0, 0, 0.85);
+            border: 4px solid #fff;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 0 0 4px #000, 0 0 25px #ff00de;
+            position: relative;
+            z-index: 100;
+            max-width: 90%;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            color: #ff69b4;
+            text-shadow: 4px 4px #000;
+            margin-bottom: 40px;
+        }
+
+        /* --- BUTTONS --- */
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            position: relative;
+            height: 60px;
+        }
+
+        button {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            padding: 15px 25px;
+            border: 4px solid #000;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px #000;
+            text-transform: uppercase;
+        }
+
+        #yesBtn {
+            background-color: #4caf50;
+            color: white;
+        }
+        #yesBtn:hover { transform: scale(1.05); }
+
+        #noBtn {
+            background-color: #f44336;
+            color: white;
+            position: relative;
+            transition: all 0.08s ease; 
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+    <div id="background-layer"></div>
+
+    <div class="game-ui">
+        <h1 id="mainTitle">WILL YOU BE MY<br>VALENTINE?</h1>
+        
+        <div class="btn-container">
+            <button id="yesBtn" onclick="victory()">YES</button>
+            <button id="noBtn">NO</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. ASSET CONFIGURATION ---
+        // Since the files are in the same folder, we just use their names.
+        const imageFiles = [
+            'kangaroo.png',
+            'turtle.png',
+            'sunflower.png',
+            'dog.png',
+            'parrot.png',
+            'bow.png',
+            'heart.png', 'heart.png', 'heart.png' // More hearts!
+        ];
+
+        // --- 2. GENERATE BACKGROUND ---
+        function createBackground() {
+            const layer = document.getElementById('background-layer');
+            const totalItems = 50; 
+
+            for (let i = 0; i < totalItems; i++) {
+                const el = document.createElement('img');
+                el.className = 'floating-element';
+                
+                // Pick random image
+                el.src = imageFiles[Math.floor(Math.random() * imageFiles.length)];
+
+                // Random Size
+                const size = Math.random() * 50 + 40; 
+                el.style.width = size + 'px';
+                el.style.height = 'auto';
+
+                // Random Position
+                el.style.left = Math.random() * 95 + 'vw';
+                el.style.top = Math.random() * 95 + 'vh';
+                
+                // Random Delay
+                el.style.animationDelay = Math.random() * 5 + 's';
+
+                // Random Flip
+                if (Math.random() > 0.5) {
+                    el.style.transform = "scaleX(-1)";
+                }
+
+                // If image fails to load (e.g. wrong filename), hide it so no broken icon appears
+                el.onerror = function() {
+                    this.style.display = 'none';
+                };
+
+                layer.appendChild(el);
+            }
+        }
+
+        // --- 3. THE IMPOSSIBLE BUTTON ---
+        const noBtn = document.getElementById('noBtn');
+        const safeDistance = 120; 
+
+        document.addEventListener('mousemove', (e) => {
+            const rect = noBtn.getBoundingClientRect();
+            const btnX = rect.left + rect.width / 2;
+            const btnY = rect.top + rect.height / 2;
+            const dist = Math.sqrt(Math.pow(e.clientX - btnX, 2) + Math.pow(e.clientY - btnY, 2));
+
+            if (dist < safeDistance) {
+                moveButton();
+            }
+        });
+
+        function moveButton() {
+            noBtn.style.position = 'fixed';
+            const padding = 100;
+            const newX = Math.random() * (window.innerWidth - padding * 2) + padding;
+            const newY = Math.random() * (window.innerHeight - padding * 2) + padding;
+            noBtn.style.left = newX + 'px';
+            noBtn.style.top = newY + 'px';
+        }
+
+        // --- 4. VICTORY ---
+        function victory() {
+            const title = document.getElementById('mainTitle');
+            title.innerHTML = "GAME OVER<br>YOU WIN MY HEART! <br>❤️";
+            title.style.color = "#4caf50";
+            document.querySelector('.btn-container').style.display = 'none';
+
+            var duration = 3000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 7,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff0000', '#00ff00', '#ffff00']
+                });
+                confetti({
+                    particleCount: 7,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff0000', '#00ff00', '#ffff00']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        createBackground();
+    </script>
+</body>
+</html>
